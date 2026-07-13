@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kratke priče</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1 class="site-title"><a href="index.html">Kratke priče</a></h1>
+    <button class="theme-toggle" onclick="toggleTheme()" aria-label="Promeni temu">Tema</button>
+  </header>
+
+  <main>
+    <p class="page-heading">Sve priče</p>
+    <ul class="story-list" id="story-list">
+      <li><p class="state-message">Učitavanje…</p></li>
+    </ul>
+  </main>
+
+  <footer>Kratke priče</footer>
+
+  <script>
+    // Theme
+    const saved = localStorage.getItem('theme');
+    if (saved) document.documentElement.setAttribute('data-theme', saved);
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme');
+      const next = current === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+    }
+
+    // Load stories
+    fetch('stories.json')
+      .then(r => r.json())
+      .then(stories => {
+        const list = document.getElementById('story-list');
+        if (!stories.length) {
+          list.innerHTML = '<li><p class="state-message">Nema priča još uvek.</p></li>';
+          return;
+        }
+        list.innerHTML = stories.map(s => `
+          <li>
+            <div class="story-card">
+              <a href="story.html?id=${encodeURIComponent(s.id)}">
+                <h2 class="story-card-title">${s.title}</h2>
+                <p class="story-card-meta">${formatDate(s.date)}</p>
+                <p class="story-card-excerpt">${s.excerpt}</p>
+              </a>
+            </div>
+          </li>
+        `).join('');
+      })
+      .catch(() => {
+        document.getElementById('story-list').innerHTML =
+          '<li><p class="state-message">Greška pri učitavanju priča.</p></li>';
+      });
+
+    function formatDate(iso) {
+      if (!iso) return '';
+      const d = new Date(iso + 'T00:00:00');
+      return d.toLocaleDateString('sr-RS', { year: 'numeric', month: 'long', day: 'numeric' });
+    }
+  </script>
+</body>
+</html>

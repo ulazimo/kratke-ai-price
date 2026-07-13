@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kratke priče</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1 class="site-title"><a href="index.html">Kratke priče</a></h1>
+    <button class="theme-toggle" onclick="toggleTheme()" aria-label="Promeni temu">Tema</button>
+  </header>
+
+  <main id="main">
+    <p class="state-message">Učitavanje…</p>
+  </main>
+
+  <footer>Kratke priče</footer>
+
+  <script>
+    const saved = localStorage.getItem('theme');
+    if (saved) document.documentElement.setAttribute('data-theme', saved);
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme');
+      const next = current === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+    }
+
+    function formatDate(iso) {
+      if (!iso) return '';
+      const d = new Date(iso + 'T00:00:00');
+      return d.toLocaleDateString('sr-RS', { year: 'numeric', month: 'long', day: 'numeric' });
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    const params = new URLSearchParams(location.search);
+    const id = params.get('id');
+    const main = document.getElementById('main');
+
+    if (!id) {
+      main.innerHTML = '<p class="state-message">Priča nije pronađena.</p>';
+    } else {
+      fetch('stories.json')
+        .then(r => r.json())
+        .then(stories => {
+          const story = stories.find(s => s.id === id);
+          if (!story) {
+            main.innerHTML = '<p class="state-message">Priča nije pronađena.</p>';
+            return;
+          }
+
+          document.title = story.title + ' — Kratke priče';
+
+          const paragraphs = story.paragraphs
+            .map(p => `<p>${escapeHtml(p)}</p>`)
+            .join('');
+
+          main.innerHTML = `
+            <nav class="story-nav">
+              <a href="index.html" class="back-link">← Sve priče</a>
+            </nav>
+            <article>
+              <header class="story-header">
+                <h1 class="story-title">${escapeHtml(story.title)}</h1>
+                <p class="story-meta">${formatDate(story.date)}</p>
+              </header>
+              <div class="story-body">${paragraphs}</div>
+            </article>
+          `;
+        })
+        .catch(() => {
+          main.innerHTML = '<p class="state-message">Greška pri učitavanju priče.</p>';
+        });
+    }
+  </script>
+</body>
+</html>
