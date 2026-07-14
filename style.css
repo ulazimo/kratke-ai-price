@@ -198,6 +198,14 @@ main {
   text-transform: uppercase;
 }
 
+.story-inspiration {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  margin-top: 0.6rem;
+}
+
 .story-body {
   font-family: var(--serif);
   font-size: clamp(1rem, 2.5vw, 1.125rem);

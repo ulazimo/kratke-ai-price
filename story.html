@@ -65,6 +65,10 @@
             .map(p => `<p>${escapeHtml(p)}</p>`)
             .join('');
 
+          const inspiration = story.inspiration
+            ? `<p class="story-inspiration">Inspirisano pesmom „${escapeHtml(story.inspiration)}”</p>`
+            : '';
+
           main.innerHTML = `
             <nav class="story-nav">
               <a href="index.html" class="back-link">← Sve priče</a>
@@ -73,6 +77,7 @@
               <header class="story-header">
                 <h1 class="story-title">${escapeHtml(story.title)}</h1>
                 <p class="story-meta">${formatDate(story.date)}</p>
+                ${inspiration}
               </header>
               <div class="story-body">${paragraphs}</div>
             </article>
