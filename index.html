@@ -42,13 +42,19 @@
           list.innerHTML = '<li><p class="state-message">Nema priča još uvek.</p></li>';
           return;
         }
-        list.innerHTML = stories.map(s => `
+        // Newest first; for the same date, the one added later to stories.json first.
+        const sorted = stories
+          .map((s, i) => ({ s, i }))
+          .sort((a, b) => (b.s.date || '').localeCompare(a.s.date || '') || b.i - a.i)
+          .map(x => x.s);
+        list.innerHTML = sorted.map(s => `
           <li>
             <div class="story-card">
               <a href="story.html?id=${encodeURIComponent(s.id)}">
-                <h2 class="story-card-title">${s.title}</h2>
+                <h2 class="story-card-title">${escapeHtml(s.title)}</h2>
                 <p class="story-card-meta">${formatDate(s.date)}</p>
-                <p class="story-card-excerpt">${s.excerpt}</p>
+                ${s.inspiration ? `<p class="story-card-inspiration">Inspirisano pesmom „${escapeHtml(s.inspiration)}”</p>` : ''}
+                <p class="story-card-excerpt">${escapeHtml(s.excerpt || '')}</p>
               </a>
             </div>
           </li>
@@ -58,6 +64,14 @@
         document.getElementById('story-list').innerHTML =
           '<li><p class="state-message">Greška pri učitavanju priča.</p></li>';
       });
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
 
     function formatDate(iso) {
       if (!iso) return '';

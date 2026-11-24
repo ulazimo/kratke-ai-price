@@ -151,6 +151,18 @@ main {
   letter-spacing: 0.03em;
 }
 
+.story-card-meta:has(+ .story-card-inspiration) {
+  margin-bottom: 0.25rem;
+}
+
+.story-card-inspiration {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 0.75rem;
+}
+
 .story-card-excerpt {
   font-size: 0.95rem;
   color: var(--text-muted);
